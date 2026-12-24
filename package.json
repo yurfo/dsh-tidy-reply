@@ -1,0 +1,16 @@
+{
+  "name": "dsh-tidy-reply",
+  "version": "1.0.0",
+  "author": "萱萱的帅爹",
+  "license": "MIT",
+  "repository": {"type":"git","url":"git+https://github.com/yurfo/dsh-tidy-reply.git"},
+  "description": "清晰回答 Pro · Tidy reply Pro — configurable formatting for DSH conversations.",
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "markdown", "formatting"],
+  "type": "module",
+  "engines": {"dsh": "^0.3.0-rc.5"},
+  "dependencies": {"@deepseek-ai/schemastery": "3.20.1"},
+  "exports": {".": "./index.js", "./client": "./client.js", "./icon": "./icon.svg", "./locale/*.json": "./locale/*.json"},
+  "files": ["index.js", "client.js", "cordis.patch.yml", "icon.svg", "locale/*.json", "README.md", "LICENSE"],
+  "dsh": {"bundle": {"patch": "./cordis.patch.yml"},"client":{"platform":"web","immediately":true,"inject":["@deepseek-ai/dsh-client-ui-settings","@deepseek-ai/dsh-client-locale","@deepseek-ai/dsh-api-remotes"]}},
+  "scripts": {"test": "node --test test.mjs"}
+}
