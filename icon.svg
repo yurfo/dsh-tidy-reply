@@ -1,17 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 100 100">
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 100 100" style="color-scheme:light dark">
 <defs>
-<linearGradient id="tr-ice" x2=".4" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#cfe7ff"/></linearGradient>
-<linearGradient id="tr-night" x2=".4" y2="1"><stop stop-color="#315695"/><stop offset=".4" stop-color="#0a2264"/><stop offset="1" stop-color="#03133f"/></linearGradient>
+<linearGradient id="tr-bg" x2=".4" y2="1"><stop stop-color="#fff" style="stop-color:light-dark(#fff,#355a9d)"/><stop offset=".44" stop-color="#e5f3ff" style="stop-color:light-dark(#e5f3ff,#0a2264)"/><stop offset="1" stop-color="#cfe7ff" style="stop-color:light-dark(#cfe7ff,#03133f)"/></linearGradient>
 <linearGradient id="tr-blue" x2=".3" y2="1"><stop stop-color="#85f6ff"/><stop offset=".45" stop-color="#0098ff"/><stop offset="1" stop-color="#0044e5"/></linearGradient>
 <linearGradient id="tr-purple" x2=".3" y2="1"><stop stop-color="#f3bfff"/><stop offset=".4" stop-color="#a059ff"/><stop offset="1" stop-color="#6320ed"/></linearGradient>
 <linearGradient id="tr-mint" x2=".3" y2="1"><stop stop-color="#aeffff"/><stop offset=".45" stop-color="#00e5f5"/><stop offset="1" stop-color="#00b7ee"/></linearGradient>
-<linearGradient id="tr-white" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c5d1ff"/></linearGradient>
 </defs>
-<rect x="2" y="2" width="96" height="96" rx="23" fill="light-dark(url(#tr-ice),url(#tr-night))" stroke="#8fbcf5" stroke-width="1.5"/>
-<rect x="3" y="3" width="94" height="94" rx="22" fill="url(#tr-ice)"/>
-<rect x="3" y="3" width="94" height="94" rx="22" fill="light-dark(#ffffff00,#0a1c55)" fill-opacity=".99"/>
+<rect x="2" y="2" width="96" height="96" rx="23" fill="url(#tr-bg)" stroke="#8fbcf5" stroke-width="1.5"/>
 <rect x="12" y="17" width="72" height="19" rx="9.5" fill="url(#tr-blue)"/>
 <rect x="12" y="41" width="54" height="18" rx="9" fill="url(#tr-purple)"/>
 <rect x="12" y="64" width="34" height="18" rx="9" fill="url(#tr-mint)"/>
 <path d="M19 20h51M19 44h36M19 67h14" stroke="#fff" stroke-opacity=".36" stroke-width="2" stroke-linecap="round"/>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M51 68l11 11 26-26" stroke="#1253ea" stroke-width="14"/><path d="M51 68l11 11 26-26" stroke="light-dark(#123bef,#f1f6ff)" stroke-width="13"/></g></svg>
+<path d="M51 68l11 11 26-26" fill="none" stroke="#123bef" style="stroke:light-dark(#123bef,#f1f6ff)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
