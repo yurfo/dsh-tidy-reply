@@ -1,6 +1,92 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Config, buildRules, apply } from './index.js'
+import {portable} from './rules.js'
+import {config,defaults,legacy} from './src/preferences.js'
+test('narrow displays: avoid text charts, honor table toggle and explicit rating style',()=>{
+  for(const tables of [true,false]){
+    const c=Config({tables,ratingStyle:'bar'})
+    const raw=Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v.get()]))
+    for(const text of [buildRules(c),portable(raw),portable(raw,true)]){
+      assert.match(text,/不用字符拼柱状图/)
+      assert.match(text,tables?/优先短表/:/用短列表比较数据/)
+      assert.match(text,/十格 █/)
+    }
+  }
+})
+test('strict import of 1.0 and 1.1 JSON; reject invalid or partial drafts',()=>{
+  const old=Object.fromEntries(legacy.map(k=>[k,defaults[k]]))
+  const accepted=config({...old,style:'pro',criteria:'a',emoji:false},true)
+  assert.deepEqual(accepted,{...defaults,style:'pro',criteria:'a',emoji:false})
+  assert.deepEqual(config({...accepted,sources:'off'},true),{...accepted,sources:'off'})
+  for(const bad of [null,[],{}, {...old,unexpected:true},{...defaults,style:null},{...defaults,extra:'x'.repeat(1001)}]) assert.throws(()=>config(bad,true))
+  assert.deepEqual(defaults,Object.fromEntries(Object.entries(Config({})).map(([k,v])=>[k,v.get()])))
+})
+
+test('old settings keep values and receive new defaults',()=>{
+  const c=Config({style:'simple',criteria:'rubric',autoScene:false,emoji:false})
+  assert.deepEqual([c.length.get(),c.sources.get(),c.citation.get(),c.style.get(),c.emoji.get()],['normal','auto','adaptive','simple',false])
+  assert.match(buildRules(c),/rubric/)
+})
+test('source preferences respect host settings and protect citations',()=>{
+  const rules=buildRules(Config({sources:'strict',citation:'numbered'}))
+  for(const part of ['逐项核对','官方','第三方','不编造链接','[1]','已有等效引用不重复','实际完成']) assert.ok(rules.includes(part))
+  assert.doesNotMatch(buildRules(Config({sources:'off'})),/引用|第三方|查原文/)
+  assert.match(buildRules(Config({citation:'compact'})),/简短的来源/)
+  for(const k of ['sources','citation','length']) assert.throws(()=>Config({[k]:'invalid'}))
+})
+test('display defaults to native-first and preserves saved display choices',()=>{
+  assert.match(buildRules(Config({})),/优先宿主原生引用/)
+  for(const [citation,pattern] of Object.entries({adaptive:/就近附短链接/,compact:/文末合并/,numbered:/已知日期/})){
+    const saved=config({...defaults,citation},true)
+    assert.equal(saved.citation,citation)
+    const text=buildRules(Config(saved))
+    assert.match(text,pattern);assert.match(text,/不为展示来源追加检索/)
+    assert.doesNotMatch(buildRules(Config({...saved,sources:'off'})),/追加检索|原生引用|文档定位/)
+  }
+})
+test('multiple references use flat, left-aligned Markdown lists in all display modes',()=>{
+  for(const citation of ['adaptive','compact','numbered']){
+    for(const sources of ['auto','strict','off']){
+      const c=Config({sources,citation})
+      const raw=Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v.get()]))
+      for(const text of [buildRules(c),portable(raw),portable(raw,true)]){
+        assert.equal(text.includes('同级 Markdown 列表左对齐，每条来源独立一项，不用分号串联'),sources!=='off')
+      }
+    }
+  }
+})
+test('follow-up examples and derived results retain provenance unless delegated to host',()=>{
+  for(const sources of ['auto','strict']) for(const citation of ['adaptive','numbered','compact']){
+    const c=Config({sources,citation})
+    const raw=Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v.get()]))
+    for(const text of [buildRules(c),portable(raw),portable(raw,true)]){
+      for(const term of ['按回答内容自检','复用真实数据也保留出处','不冒称本轮查阅','原始数据来源和计算性质','虚构示例','验证依据','未核实','严格格式优先']) assert.ok(text.includes(term),term)
+    }
+  }
+  assert.doesNotMatch(buildRules(Config({sources:'off'})),/按回答内容自检|保留出处/)
+})
+test('retrieval provenance and knowledge-only scope survive export',()=>{
+  for(const sources of ['auto','strict','off']) for(const citation of ['adaptive','compact','numbered']){
+    const c=Config({sources,citation})
+    const raw=Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v.get()]))
+    for(const text of [buildRules(c),portable(raw),portable(raw,true)]){
+      for(const term of ['本轮搜索','知识库','不猜训练出处','用户指定检索','模型主动检索','宿主提供','仅有片段','无结果或无权限','不用其他来源补答','文档定位']) assert.equal(text.includes(term),sources!=='off',term)
+    }
+  }
+})
+test('portable outputs match the host and omit disabled rubric',()=>{
+  for(const length of ['short','normal','long']){
+    const c=Config({length,criteria:'secret-rubric',ratings:false,extra:'any language'})
+    const raw=Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v.get()]))
+    assert.match(portable(raw,true),/^---\nname: tidy-reply\n/)
+    for(const skill of [true,false]){
+      const output=portable(raw,skill)
+      assert.ok(output.includes(buildRules(c)))
+      assert.doesNotMatch(output,/secret-rubric|audio\/wav/)
+    }
+  }
+})
 
 test('default preferences and missing evidence', () => {
   const rules = buildRules(Config({}))

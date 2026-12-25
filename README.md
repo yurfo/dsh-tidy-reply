@@ -1,20 +1,32 @@
-![清晰回答 Pro｜让 AI 回答一目了然：分层标题、紧凑表格、按标准评分](assets/cover.svg)
+![清晰回答 Pro｜让 AI 回答更清晰，更有依据。](assets/cover.svg)
 
 # 清晰回答 Pro · Tidy Reply Pro
 
-**给 DeepSeek Harness 的回答设置一套你喜欢的排版。** 比较产品时看表格，问简单问题时直接看答案。保存一次偏好，不必每次开新对话都重新交代。
+**让 AI 回答更清晰，更有依据。**
 
-**[下载 v1.0.0](https://github.com/yurfo/dsh-tidy-reply/releases/download/v1.0.0/dsh-tidy-reply-1.0.0.tgz)**　·　[版本说明](https://github.com/yurfo/dsh-tidy-reply/releases/latest)　·　[反馈问题](https://github.com/yurfo/dsh-tidy-reply/issues)　·　[MIT 开源许可](LICENSE)
+先看结论，再看依据。简单问题直接答，复杂比较用短表格，重要数据保留可追溯的出处。手机上也能逐条查看来源。
 
-## 安装与启用
+**当前主分支：v1.1.0-rc.4 候选版** · [正式版下载](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [反馈问题](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT 许可](LICENSE)
 
-在 DSH 的 **插件 → 添加插件** 中粘贴下面这行，安装并启用：
+## 选择使用方式
 
-```text
-github:yurfo/dsh-tidy-reply
-```
+- **DeepSeek Harness**：进入「插件 → 添加插件」，粘贴 `github:yurfo/dsh-tidy-reply` 安装主分支候选版。已有同名插件请先导出偏好，避免重复安装。
+- **支持 Skills 的 Agent**：将 [tidy-reply 文件夹](portable/tidy-reply/) 放入目标 Agent 的技能目录，保留 [SKILL.md](portable/tidy-reply/SKILL.md) 文件名，按需使用。
+- **通用规则**：复制 [Markdown 常驻规则](portable/tidy-reply.md) 到自定义指令中。
 
-打开 **设置 → 清晰回答 Pro**，选一种风格，查看本地预览，点击 **保存设置**。如果没有看到入口，请刷新页面并确认插件已启用。兼容版本：`^0.3.0-rc.5`。
+同一 Agent 建议只用一种方式。Skill 和通用规则只包含回答偏好，不包含设置面板和提示音。喜欢这个项目？欢迎在仓库顶部点 **☆ Star**。
+
+## DSH 使用指南
+
+- **回答偏好**：在「导入导出与重置」里导入旧版 JSON、导出规则片段或 SKILL.md。后者需放入 tidy-reply 文件夹并按目标 Agent 的指引安装。建议只用一种方式，避免重复注入。
+- **信息溯源**：默认智能，可选严格或随宿主。只引导模型使用已有材料和工具，不验证链接、不另建搜索服务。实际联网可能产生费用。
+- **提示音**：按设备选择开启，受客户端事件接口、自动播放策略和页面生命周期限制。使用其他通知插件时建议关闭相同事件。声音设置不进入模型或排版备份。
+
+提醒默认关闭。先点试听，在当前浏览器开启声音，按事件选择水晶清响、柔和轻叩或低声回落。可在当前浏览器同源存储中保留一个 MP3/WAV（≤1 MiB，≤10 秒），导入后在各事件中选择“自定义”。清除站点数据会清除声音设置与音频。同站点其他标签页共享此设置；勿导入私密录音。
+
+完成和报错只处理客户端仍保留连接的普通会话新增回合，停止不作成功处理；确认提醒识别新出现的审批、提问和计划审核。未连接、页面休眠或后台播放被阻止时可能漏报。多标签去重为尽力而为。实际支持范围以各端验证为准，尚未完成飞牛、Docker、PC 三端验收。
+
+打开 **设置 → 清晰回答 Pro**，选一种风格，查看本地预览，点击 **保存回答与溯源**。如果没有看到入口，请刷新页面并确认插件已启用。兼容版本：`^0.3.0-rc.5`。
 
 ## 同一个问题，两种读法
 
@@ -50,28 +62,23 @@ github:yurfo/dsh-tidy-reply
 <details>
 <summary><strong>命令行安装与本地开发</strong></summary>
 
-使用 DSH Web 的用户可在运行服务的机器上执行：
-
-```sh
-dsh plugin --profile web add github:yurfo/dsh-tidy-reply
-```
-
 本地开发时在源码根目录运行：
 
 ```sh
 npm ci --ignore-scripts
+npm run build
 npm test
 npm pack
 ```
 
-本地目录安装请先安装依赖，再通过插件管理器添加该目录。使用目录链接时请保留源码与依赖。客户端无需另行构建。
+本地目录安装请保留源码与依赖。修改规则、设置或声音源码后重新构建，不直接编辑生成的客户端文件。
 
 </details>
 
 <details>
 <summary><strong>English · Quick start</strong></summary>
 
-Tidy Reply Pro adds reusable formatting preferences to standard DeepSeek Harness chats. Install `github:yurfo/dsh-tidy-reply` under **Plugins → Add plugin**, then open **Settings → Tidy reply Pro**. Choose a style, preview it and save. Ratings use a rubric you supply. The comparison above is illustrative, not a benchmark. Preferences are sent with the prompt; no additional model request is made. Never include secrets.
+Install `github:yurfo/dsh-tidy-reply` in a test profile for the release candidate. Open **Settings → Tidy reply Pro**. Choose a style and source policy, then save. Preferences are sent with the prompt; never include secrets. Search may incur charges. Sounds are optional and local to this client.
 
 </details>
 
