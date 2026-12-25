@@ -22,7 +22,10 @@ window.__ModuleLoader__.load({
       offHelp:['由宿主决定是否引用，插件不添加溯源要求。','The host controls citations. No extra citation guidance is added.'],
       more:['更多设置','More options'],md:['导出通用规则','Export rules'],skill:['导出 Skill','Export Skill'],
       privacy:['导出包含当前草稿的评分标准和补充文字，请勿分享隐私。声音偏好仅限本机，不随文件导出。','Exports may include your rubric and custom text. Review before sharing. Device audio settings are excluded.'],
-      title: ['清晰回答 Pro','Tidy reply Pro'],
+      title: ['清晰回答 Pro','Tidy Reply Pro'],
+      requested: ['已请求下载，请查看浏览器下载记录。','Download requested. Check your browser’s downloads.'],
+      exportLanguage: ['zh','en'],
+      exportHint: ['Skill 和通用规则按界面语言导出，保留自定义文字原文。','Skills and rules use the interface language. Custom text stays as written.'],
       star: ['去 GitHub 点 Star','Star on GitHub'],
       starHint: ['在新标签页打开项目，登录 GitHub 后点击 Star 支持项目。','Open the repository in a new tab, sign in and select Star to support the project.'],
       intro: ['保存后应用于当前配置下的对话。偏好会发送给模型，请勿填写敏感信息。','Saved preferences apply to chats in this profile and go to the model. Do not enter secrets.'],
@@ -92,6 +95,7 @@ window.__ModuleLoader__.load({
       const snap = useSnapshot(form)
       const state = useSnapshot(mirror)
       const [edit,setEdit] = useState(null)
+      const [downloadStatus,setDownloadStatus] = useState('')
       const [notice,say] = useState('')
       const [busy,setBusy] = useState(false)
       const file = useRef(null)
@@ -102,7 +106,7 @@ window.__ModuleLoader__.load({
       const invalid = Object.keys(limits).some(k => c[k].length > limits[k])
       function stage(draft, reset=false, message='') {
         setEdit({ draft, revision:edit?.revision ?? snap.revision, reset })
-        say(message)
+        setDownloadStatus(''); say(message)
       }
       const update = (key,value) => stage({...c,[key]:value},edit?.reset)
       async function save() {
@@ -127,9 +131,11 @@ window.__ModuleLoader__.load({
         try {
           const link = document.createElement('a')
           const json=kind==='json'
-          const href = URL.createObjectURL(new Blob([json?JSON.stringify(c,null,2):portable(c,kind==='skill')],{type:json?'application/json':'text/markdown;charset=utf-8'}))
+          const render = t('exportLanguage')==='zh'?portable:portableEnglish
+          const href = URL.createObjectURL(new Blob([json?JSON.stringify(c,null,2):render(c,kind==='skill')],{type:json?'application/json':'text/markdown;charset=utf-8'}))
           try {link.href=href;link.download=json?id+'.json':kind==='skill'?'SKILL.md':'tidy-reply.md';link.click()} finally {setTimeout(()=>URL.revokeObjectURL(href),1000)}
-        } catch {say('downloadError')}
+          setDownloadStatus('requested')
+        } catch {setDownloadStatus('downloadError')}
       }
       const button = (label,onClick,props={})=>h('button',{type:'button',disabled:locked,onClick,...props},t(label))
       const toggle = k => h('div',{className:'trp-row'},h('div',null,t(k),k==='autoScene'&&h('small',null,t('sceneHint'))),h('button',{type:'button',role:'switch','aria-checked':c[k],'aria-label':t(k),disabled:locked,onClick:()=>update(k,!c[k])},h('span')))
@@ -151,7 +157,7 @@ window.__ModuleLoader__.load({
         group('scoring',toggle('ratings'),c.ratings&&select('ratingStyle'),c.ratings&&text('criteria')),
         c.style!=='custom'&&h('details',null,h('summary',null,t('more')),text('extra')),
         h('details',null,h('summary',null,t('preview')),h(Preview,{c,t}))),
-        h('details',null,h('summary',null,t('files')),h('small',null,t('safety')),h('small',null,t('privacy')),h('div',{className:'trp-tools'},h('input',{ref:file,hidden:true,type:'file',accept:'.json,application/json',onChange:load}),button('import',()=>file.current.click()),button('export',()=>download('json'),{disabled:busy}),button('md',()=>download('md'),{disabled:busy}),button('skill',()=>download('skill'),{disabled:busy}),button('reset',()=>stage(config(snap.base),true))))),
+        h('details',null,h('summary',null,t('files')),h('small',null,t('safety')),h('small',null,t('exportHint')),h('small',{role:'status',className:downloadStatus==='downloadError'?'trp-error':undefined},downloadStatus&&t(downloadStatus)),h('small',null,t('privacy')),h('div',{className:'trp-tools'},h('input',{ref:file,hidden:true,type:'file',accept:'.json,application/json',onChange:load}),button('import',()=>file.current.click()),button('export',()=>download('json'),{disabled:busy}),button('md',()=>download('md'),{disabled:busy}),button('skill',()=>download('skill'),{disabled:busy}),button('reset',()=>stage(config(snap.base),true))))),
         tab!=='audioTab'&&h('footer',{className:'trp-tools trp-foot'},h('span',{role:'status',className:['conflict','failed','invalid','downloadError','tooLong'].includes(message)?'trp-error':undefined},message && t(message)),
           edit && button('discard',()=>{setEdit(null);say('')},{disabled:busy}),button('save',save,{className:'trp-save',disabled:locked||!edit||!!conflict||invalid})))
     }

@@ -1,13 +1,13 @@
 {
   "name": "dsh-tidy-reply",
-  "version": "1.1.0-rc.4",
+  "version": "1.1.0-rc.5",
   "author": "萱萱的帅爹",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/yurfo/dsh-tidy-reply.git"
   },
-  "description": "清晰回答 Pro · Tidy Reply Pro — 让 AI 回答更清晰，更有依据。",
+  "description": "Tidy Reply Pro — Clear answers. Traceable sources. Reply formatting, citations and optional sounds for DeepSeek Harness.",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -37,6 +37,8 @@
     "icon.svg",
     "locale/*.json",
     "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG*.md",
     "LICENSE"
   ],
   "dsh": {
@@ -55,6 +57,6 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test test.mjs sound.test.mjs"
+    "test": "node --test test.mjs sound.test.mjs i18n.test.mjs"
   }
 }
