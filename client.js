@@ -53,13 +53,13 @@ window.__ModuleLoader__.load({
       .trp-card{padding:0 16px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);border-radius:14px}
       .trp-row,.trp-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}.trp-row+.trp-row{border-top:1px solid var(--dsw-alias-border-l1)}
       .trp-tools{flex-wrap:wrap;justify-content:flex-start;gap:6px}.trp-pane button,.trp-pane select,.trp-pane textarea{font:inherit;font-size:13px;color:inherit;cursor:pointer;background:var(--dsw-alias-bg-base);border:1px solid var(--dsw-alias-border-l2);border-radius:9px;padding:6px 10px;max-width:100%}
-      .trp-pane textarea{display:block;cursor:text;resize:vertical;width:100%;margin-top:8px;line-height:1.55}.trp-pane .trp-input{display:block}.trp-pane button:enabled:hover,.trp-pane button[aria-pressed=true]{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,var(--dsw-alias-bg-base))}
+      .trp-pane textarea{display:block;cursor:text;resize:vertical;width:100%;margin-top:8px;line-height:1.55}.trp-pane .trp-input{display:block}.trp-pane button:enabled:hover,.trp-pane select:hover{border-color:var(--dsw-alias-brand-primary)}.trp-pane button[aria-pressed=true]{border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,var(--dsw-alias-bg-base))}
       .trp-pane button:focus-visible,.trp-pane textarea:focus-visible,.trp-pane select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}.trp-pane :disabled{opacity:.55;cursor:default}
       .trp-pane button[role=switch]{position:relative;flex:none;padding:2px;width:36px;height:20px;border:none;border-radius:999px;background:var(--dsw-alias-label-secondary)}
       .trp-pane button[role=switch][aria-checked=true]{background:var(--dsw-alias-brand-primary)}.trp-pane button[role=switch] span{display:block;width:16px;height:16px;border-radius:50%;background:var(--dsw-alias-bg-base)}.trp-pane button[aria-checked=true] span{transform:translateX(16px)}
       .trp-pane .trp-demo{padding:14px 16px;background:var(--dsw-alias-bg-layer-2);font-size:13px}.trp-demo table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0;font-variant-numeric:tabular-nums}.trp-demo th,.trp-demo td{text-align:left;padding:5px 2px;border-bottom:1px solid var(--dsw-alias-border-l2)}.trp-demo .trp-score{color:var(--dsw-alias-brand-primary);font-size:12px}.trp-demo strong{font-size:15px;display:block;margin-bottom:4px}
-      .trp-pane .trp-foot{position:sticky;bottom:0;background:var(--dsw-alias-bg-base);border-top:1px solid var(--dsw-alias-border-l1);justify-content:flex-end}.trp-foot span{margin-right:auto;flex:1 1 110px;font-size:12px}.trp-pane button.trp-save{font-weight:600;color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary)}.trp-error{color:var(--dsw-alias-state-error-primary)}
-      @container(max-width:340px){.trp-pane .trp-card{padding-inline:10px}.trp-pane button{padding-inline:7px}.trp-demo table{font-size:12px}}
+      .trp-pane .trp-foot{position:sticky;bottom:0;background:var(--dsw-alias-bg-base);border-top:1px solid var(--dsw-alias-border-l1);justify-content:flex-end}.trp-foot span{margin-right:auto;flex:1 1 110px;font-size:12px}.trp-pane button.trp-save{background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base);border-color:var(--dsw-alias-brand-primary)}.trp-error{color:var(--dsw-alias-state-error-primary)}
+      @container(max-width:340px){.trp-pane .trp-card{padding-inline:10px}.trp-pane button,.trp-pane select{padding-inline:7px}.trp-demo table{font-size:12px}}
     `
     function Preview({ c, t }) {
       const decorated = c.emoji && c.density !== 'low'
@@ -76,7 +76,7 @@ window.__ModuleLoader__.load({
         c.ratings && h('small',null,decorated && c.density==='high'?'📏 ':'',t('example')),
         h('small',null,t('simulated')))
     }
-    function Editor({ forms, writable, t }) {
+    function Editor({ forms, writable, t, Logo }) {
       // The host's get() runs ensure() on first creation; ensure again on remount after a failed read.
       const form = React.useMemo(()=>forms.get(id),[forms])
       const mirror = React.useMemo(()=>forms.describe(),[forms])
@@ -129,7 +129,7 @@ window.__ModuleLoader__.load({
       const group = (k,...items)=>h('section',null,h('h3',null,t(k)),h('div',{className:'trp-card'},...items))
       const message = busy?(notice==='importing'?'importing':'saving'):conflict?'conflict':invalid?'tooLong':locked?'readOnly':notice || (edit?'draft':'')
       return h('div',{className:'trp-pane'},h('style',null,css),
-        h('header',null,h('h2',null,t('title')),h('small',null,t('intro'))),
+        h('header',null,h('h2',{style:{display:'flex',alignItems:'center',gap:10}},h(Logo,{size:36}),t('title')),h('small',null,t('intro'))),
         group('style',h('div',{className:'trp-tools',role:'group','aria-label':t('style')},choices.style.map(v=>button(v,()=>update('style',v),{key:v,'aria-pressed':c.style===v}))),toggle('autoScene'),c.style==='custom'&&text('extra')),
         h('section',null,h('h3',null,t('preview')),h(Preview,{c,t})),
         group('layout',toggle('headings'),toggle('tables'),toggle('emoji'),c.emoji&&select('density')),
@@ -140,19 +140,26 @@ window.__ModuleLoader__.load({
           edit && button('discard',()=>{setEdit(null);say('')},{disabled:busy}),button('save',save,{className:'trp-save',disabled:locked||!edit||!!conflict||invalid})))
     }
     return {
-      inject:['slots','locale','configForms'],
+      inject:['slots','locale','configForms','theme'],
       apply(ctx) {
         ctx.effect(()=>ctx.locale.register(id,{zh:dict(0),en:dict(1)}))
         const t = ctx.locale.bind(id)
+        function Logo({size=20}) {
+          const dark=useSyncExternalStore(useCallback(fn=>ctx.on('theme/change',()=>fn()),[]),()=>ctx.theme.getTheme().active.colorScheme)==='dark'
+          return h('svg',{width:size,height:size,viewBox:'0 0 100 100','aria-hidden':true},
+            h('rect',{x:2,y:2,width:96,height:96,rx:23,stroke:dark?'#5077bf':'#a3cefa',strokeWidth:2,fill:dark?'#0a205e':'#e2f2ff'}),
+            ...['#008aff','#9144ff','#00cbe8'].map((fill,i)=>h('rect',{key:i,x:12,y:17+23*i,width:72-i*19,height:18,rx:9,fill})),
+            h('path',{d:'M51 68l11 11 26-26',fill:'none',stroke:dark?'#fff':'#1039ed',strokeWidth:14,strokeLinecap:'round',strokeLinejoin:'round'}))
+        }
         function Panel({useRemoteAccess}) {
           useSnapshot(ctx.locale)
           const read = useRemoteAccess('settings/describe')
           const write = useRemoteAccess('settings/mutate')
           if (!read) return h('p',null,t('denied'))
-          return h(Editor,{forms:ctx.configForms,writable:write,t})
+          return h(Editor,{forms:ctx.configForms,writable:write,t,Logo})
         }
         ctx.slots.inject('settings.section',()=>ctx.slots.register({name:'settings.section',id,order:36,label:()=>t('title')},Panel))
-        ctx.slots.inject('settings.section.icon',()=>ctx.slots.register({name:'settings.section.icon',id},({size})=>h('svg',{width:size,height:size,viewBox:'0 0 20 20','aria-hidden':true,fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round'},h('path',{d:'M3 4h10M3 9h3m4 0h7M3 14h3m4 0h7'}))))
+        ctx.slots.inject('settings.section.icon',()=>ctx.slots.register({name:'settings.section.icon',id},Logo))
       }
     }
   }
