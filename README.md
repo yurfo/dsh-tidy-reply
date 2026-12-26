@@ -55,6 +55,16 @@ The interface follows DSH’s active language, with English and Simplified Chine
 
 Use **Import, export & reset** to transfer preferences, including older JSON backups. Import and reset replace both drafts; review before saving. Personalized Skill and Markdown exports follow the interface language (English or Chinese). Your custom text and rating criteria are not translated. Only enabled ratings include your rubric in the exported instructions. Outer whitespace is trimmed. Use JSON for a full reply and source settings backup.
 
+## Feedback & community
+
+Questions, suggestions or usage feedback? Join the Chinese-language QQ group for this project.
+
+**QQ group: 1029059362** · [Open an issue on GitHub](https://github.com/yurfo/dsh-tidy-reply/issues)
+
+<img src="assets/qq-group.png" alt="QQ group 1029059362 feedback QR code" width="360">
+
+Scan the QR code in QQ, or search for the group number. GitHub Issues are welcome in English or Chinese.
+
 ## Privacy and limitations
 
 - Preferences are sent to your model as prompt text, consume input tokens and may remain in session records. Exports can include your custom text and rating criteria. Never enter secrets. Review imported text before saving.
