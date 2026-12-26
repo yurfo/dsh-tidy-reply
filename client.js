@@ -4,7 +4,7 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const { createElement: h, useCallback, useState, useRef, useSyncExternalStore } = React
     const id = 'dsh-tidy-reply'
-    const pluginVersion="1.1.0-rc.5"
+    const pluginVersion="1.1.0"
     const styles = {
   simple: '简约：直接给出答案和必要依据，省略开场白。',
   business: '商务：从决策要点写起，区分成本、风险和下一步，不虚构责任人与期限。',

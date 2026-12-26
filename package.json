@@ -1,6 +1,6 @@
 {
   "name": "dsh-tidy-reply",
-  "version": "1.1.0-rc.5",
+  "version": "1.1.0",
   "author": "萱萱的帅爹",
   "license": "MIT",
   "repository": {
@@ -32,6 +32,7 @@
     "index.js",
     "rules.js",
     "assets/*.svg",
+    "assets/qq-group.png",
     "client.js",
     "cordis.patch.yml",
     "icon.svg",

@@ -8,7 +8,7 @@
 
 Get the conclusion first, compare options in a compact table, and follow important claims back to their sources. A simple question can still get a one-line answer.
 
-**v1.1.0-rc.5 · Release candidate** — [Changelog](CHANGELOG.md) · [Latest stable release](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [Report an issue](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT](LICENSE)
+**v1.1.0 · Stable release** — [Changelog](CHANGELOG.md) · [Latest stable release](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [Report an issue](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT](LICENSE)
 
 ## Choose one way to use it
 
@@ -22,7 +22,7 @@ Use one method per agent to avoid duplicate instructions. The Skill and Markdown
 
 ## Install the DSH plugin
 
-1. In **Plugins → Add plugin**, enter the repository spec below to install the candidate from the default branch. For a stable build, use the release link above instead.
+1. In **Plugins → Add plugin**, enter the repository spec below.
 
    ```text
    github:yurfo/dsh-tidy-reply
@@ -31,7 +31,7 @@ Use one method per agent to avoid duplicate instructions. The Skill and Markdown
 2. Enable the plugin. Open **Settings → Tidy Reply Pro**. If it is missing, refresh the page and check that the plugin is enabled.
 3. Pick a reply style and source policy, then select **Save replies & sources**. The version appears beside the title.
 
-**Upgrading?** Export your preferences as JSON first. Avoid loading two copies of the plugin. The declared DSH version range is `^0.3.0-rc.5`. This candidate has not been validated across all fnOS, Docker and desktop setups.
+**Upgrading?** Export your preferences as JSON first. Avoid loading two copies of the plugin. The declared DSH version range is `^0.3.0-rc.5`. This release has not yet been fully validated across all fnOS, Docker and desktop setups.
 
 ### What changes in a reply?
 

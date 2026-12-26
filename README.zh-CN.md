@@ -8,7 +8,7 @@
 
 先看结论，再看依据。简单问题直接答，复杂比较用短表格，重要数据保留可追溯的出处，手机上也能逐条查看来源。
 
-**v1.1.0-rc.5 · 候选版** — [更新日志](CHANGELOG.zh-CN.md) · [最新正式版](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [反馈问题](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT 许可](LICENSE)
+**v1.1.0 · 正式版** — [更新日志](CHANGELOG.zh-CN.md) · [最新正式版](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [反馈问题](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT 许可](LICENSE)
 
 ## 选择一种使用方式
 
@@ -22,7 +22,7 @@
 
 ## 安装 DSH 插件
 
-1. 在 **插件 → 添加插件** 中粘贴下面的仓库地址，安装默认分支上的候选版。如需稳定版本，请改用上方的正式版下载链接。
+1. 在 **插件 → 添加插件** 中粘贴下面的仓库地址，安装并启用。
 
    ```text
    github:yurfo/dsh-tidy-reply
@@ -31,7 +31,7 @@
 2. 启用插件，打开 **设置 → 清晰回答 Pro**。如未看到入口，请刷新页面并确认插件已启用。
 3. 选择回答风格和引用要求，点击 **保存回答与溯源**。标题旁可查看版本号。
 
-**从旧版升级？** 请先导出 JSON 偏好备份，不要同时加载两个同名插件。声明的 DSH 兼容范围为 `^0.3.0-rc.5`。候选版尚未完成飞牛、Docker 和桌面端的全面实机验收。
+**从旧版升级？** 请先导出 JSON 偏好备份，不要同时加载两个同名插件。声明的 DSH 兼容范围为 `^0.3.0-rc.5`。正式版尚未完成飞牛、Docker 和桌面端的全面实机验收。
 
 ### 同一个问题，两种读法
 

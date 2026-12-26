@@ -2,7 +2,16 @@
 
 # Tidy Reply Pro changelog
 
-The entries below describe candidate builds, not separate stable GitHub releases.
+The entries below describe candidate builds and stable releases. Only tagged releases are published as GitHub Releases.
+
+## v1.1.0 — Stable release
+
+First stable release of the 1.1 line. It combines configurable reply formatting, optional source attribution guidance, local sound alerts, and bilingual interface and export support.
+
+- Added three detail levels, source policies and display modes, knowledge-base attribution guidance, separate source lists, and narrow-screen formatting guidance.
+- Added optional local completion, input-request and error sounds with preview, volume and one custom MP3 or WAV clip. Sounds are off by default and stay in browser storage.
+- Added a bilingual settings interface, localized Skill and Markdown exports, English and Chinese documentation and artwork, and the project feedback QQ group card (1029059362).
+- Guidance remains prompt-based: it does not replace the agent's tools or verify every claim. Sound playback depends on client events and browser permissions. This release has not yet been fully validated across all fnOS, Docker and desktop setups.
 
 ## v1.1.0-rc.5 — Release candidate
 
