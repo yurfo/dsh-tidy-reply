@@ -1,0 +1,93 @@
+name: Publish Tidy Reply Pro 1.2.0
+on:
+  push:
+    branches: ['release/v1.2.0']
+    paths: ['.github/workflows/release-120.yml']
+permissions:
+  contents: write
+concurrency: tidy-release-120
+jobs:
+  release:
+    if: github.repository == 'yurfo/dsh-tidy-reply' && github.actor == 'yurfo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      BASE: a7013808019a738c3acb18eced490d56f64373fd
+      TREE: 3e234c53b38f404252fbc73767fadc4ef1bb7332
+      PKG: dsh-tidy-reply-1.2.0.tgz
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Apply the exact reviewed source delta on the last stable tree
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse origin/main)" = "$BASE"
+          ! git show-ref --verify --quiet refs/tags/v1.2.0
+          echo '39952d2eb6de8ef279019a718643ebccf310d5577f91e0bdcbc3fd3df711ead1  release-changes.txt' | sha256sum -c -
+          cp release-changes.txt "$RUNNER_TEMP/delta"
+          git switch --detach "$BASE"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          changes=[]
+          for line in (Path(os.environ['RUNNER_TEMP'])/'delta').read_text().splitlines(True):
+              if line.startswith('@@ '):
+                  _,name,i,j=line.split()
+                  changes.append((Path(name),int(i),int(j),[]))
+              else:
+                  changes[-1][3].append(line)
+          for f,i,j,new in reversed(changes):
+              lines=f.read_text().splitlines(True)
+              lines[i:j]=new
+              f.write_text(''.join(lines))
+          PY
+      - name: Rebuild, test and verify the entire tree
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/ --replace-registry-host=always
+          npm run build
+          node --check client.js
+          npm test
+          git add -u
+          git diff --cached --stat
+          test "$(git write-tree)" = "$TREE"
+      - name: Verify every packaged file and assemble release notes
+        run: |
+          set -euo pipefail
+          npm pack --ignore-scripts
+          python3 - <<'PY'
+          import os,tarfile,hashlib,pathlib
+          p=pathlib.Path(os.environ['PKG'])
+          with tarfile.open(p) as t:
+              assert len(t.getmembers())==18 and all(m.isfile() and m.name.startswith('package/') and m.mode==0o644 for m in t)
+              payload=b''.join(m.name[8:].encode()+b'\0'+t.extractfile(m).read() for m in sorted(t,key=lambda m:m.name))
+              assert hashlib.sha256(payload).hexdigest()=='5aad249e79faa22d65f0a14889ab218d54fa9807b393fd15c79dd40a0e8b3199'
+          notes='''## 清晰回答 Pro v1.2.0
+          - 适配 DSH 0.4.0-rc.1，保留 0.3.0-rc.5 支持，无需版本豁免。默认仍为适中。
+          - 新增「简短·轻量」，精简日常回答规则。需要完整的溯源指引时请选择适中或详细。
+          - 计算、比较和换算先列关键结果再下结论；严格格式优先，关闭标题或评分时指引更明确。提示词不替代事实核查。
+
+          ## Tidy Reply Pro v1.2.0
+          - Supports DSH 0.4.0-rc.1 and retains 0.3.0-rc.5 support. Balanced is still the default.
+          - Brief · Light uses shorter rules. Choose Balanced or Detailed for full source guidance.
+          - Show key results before conclusions for calculations and comparisons, respect strict formats and clarify heading and rating preferences. This guides replies, not factual verification.
+
+          [安装包 / Install package](https://github.com/yurfo/dsh-tidy-reply/releases/download/v1.2.0/dsh-tidy-reply-1.2.0.tgz)
+          '''
+          pathlib.Path(os.environ['RUNNER_TEMP'],'notes.md').write_text(notes+'\nSHA-256: `'+hashlib.sha256(p.read_bytes()).hexdigest()+'`\n')
+          PY
+      - name: Fast-forward main and publish the tested tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'release: v1.2.0 — support DSH 0.4, verify before concluding and add Brief · Light'
+          test "$(git rev-parse 'HEAD^{tree}')" = "$TREE"
+          git push origin HEAD:refs/heads/main
+          gh release create v1.2.0 "$PKG" --repo yurfo/dsh-tidy-reply --target "$(git rev-parse HEAD)" --title '清晰回答 Pro v1.2.0 · DSH 0.4 兼容与简短轻量模式' --notes-file "$RUNNER_TEMP/notes.md" --latest
