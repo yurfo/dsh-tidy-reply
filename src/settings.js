@@ -12,7 +12,7 @@ window.__ModuleLoader__.load({
       replyTab:['回答偏好','Replies'],sourceTab:['信息溯源','Sources'],audioTab:['提示音','Sounds'],
       otherDraft:['回答与溯源还有未保存的草稿，请返回对应页面保存。','Return to Replies or Sources to save pending changes.'],
       audioUnavailable:['当前客户端无法加载提示音，回答偏好仍可使用。','Sound is unavailable here. Reply preferences remain available.'],
-      length:['回答详略','Detail'],short:['简短','Brief'],normal:['适中','Balanced'],long:['详细','Detailed'],
+      length:['回答详略','Detail'],short:['简短·轻量','Brief · Light'],normal:['适中','Balanced'],long:['详细','Detailed'],
       sources:['引用要求','Source policy'],off:['随宿主','Host default'],auto:['智能','When relevant'],strict:['严格','Strict'],
       citation:['来源展示','Source display'],adaptive:['自动','Automatic'],numbered:['详细','Detailed'],compact:['精简','Compact'],
       sourceHelp:['智能按需标注，严格逐项关联重要事实。仅引导模型，不接管检索。','Cite when relevant or link each key fact in Strict mode. Guidance only; retrieval stays with the agent.'],

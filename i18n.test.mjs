@@ -24,6 +24,14 @@ test('English export respects preferences without translating user content',()=>
     assert.doesNotMatch(portableEnglish({...c,sources:'off',tables:false,ratings:false}),/sources at the end|knowledge base|每项|Markdown tables|⭐/)
   }
 })
+test('short English export is lighter and keeps the verification guard',()=>{
+  const normal=portableEnglish(defaults,true)
+  const short=portableEnglish({...defaults,length:'short'},true)
+  assert.ok(short.length<normal.length*0.85,`short ${short.length} vs normal ${normal.length}`)
+  for(const term of ['Verify first','do not judge before the work is done','output only the requested result','Brief: keep only conclusions']) assert.ok(short.includes(term),term)
+  assert.doesNotMatch(short,/\p{Script=Han}/u)
+  assert.doesNotMatch(portableEnglish({...defaults,length:'short',sources:'off'},true),/knowledge-base|Prefer native citations/)
+})
 test('client bundles English exporter and both translated settings and sound labels',()=>{
   const s=text('src/settings.js'),snd=text('sound.inc.js')
   const dict=Function(snd.slice(0,snd.indexOf('const soundEvents'))+s.slice(s.indexOf('const copy ='),s.indexOf('const dict ='))+';return copy')()

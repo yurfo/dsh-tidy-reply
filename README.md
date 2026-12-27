@@ -6,9 +6,9 @@
 
 **Clear answers. Traceable sources.**
 
-Get the conclusion first, compare options in a compact table, and follow important claims back to their sources. A simple question can still get a one-line answer.
+Verify the key numbers first, then give the conclusion. Simple questions can still get a one-line answer; calculations and comparisons show the key results before the conclusion. Compare options in a compact table, and follow important claims back to their sources.
 
-**v1.1.0 · Stable release** — [Changelog](CHANGELOG.md) · [Latest stable release](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [Report an issue](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT](LICENSE)
+**v1.2.0 · Light brief release** — [Changelog](CHANGELOG.md) · [Latest stable release](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [Report an issue](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT](LICENSE)
 
 ## Choose one way to use it
 
@@ -31,7 +31,7 @@ Use one method per agent to avoid duplicate instructions. The Skill and Markdown
 2. Enable the plugin. Open **Settings → Tidy Reply Pro**. If it is missing, refresh the page and check that the plugin is enabled.
 3. Pick a reply style and source policy, then select **Save replies & sources**. The version appears beside the title.
 
-**Upgrading?** Export your preferences as JSON first. Avoid loading two copies of the plugin. The declared DSH version range is `^0.3.0-rc.5`. This release has not yet been fully validated across all fnOS, Docker and desktop setups.
+**Upgrading?** Export your preferences as JSON first. Avoid loading two copies of the plugin. The declared DSH version range is `^0.3.0-rc.5 || ^0.4.0-rc.1`. This release has not yet been fully validated across all fnOS, Docker and desktop setups.
 
 ### What changes in a reply?
 
@@ -45,7 +45,7 @@ A and B can be rated. C should be marked as missing evidence, not given zero sta
 
 ## Settings
 
-- **Replies:** Choose a style and level of detail. Adjust headings, tables, emoji and ratings. Layout preview uses a fixed sample without a model call. It does not interpret custom instructions.
+- **Replies:** Choose a style and level of detail. **Brief · Light** uses a shorter rule set to reduce input tokens; choose Balanced or Detailed when you need the full source and knowledge-base guidance. Adjust headings, tables, emoji and ratings. Layout preview uses a fixed sample without a model call. It does not interpret custom instructions.
 - **Sources:** Ask for citations when relevant (default), require support for each key fact, or defer to the host. Automatic display favors existing native citations. Compact groups references at the end. Detailed uses numbered references. Multiple sources are listed separately for narrow screens.
 - **Sounds:** Off by default. Preview a tone, then enable alerts for completion, requests for input or errors. Import one MP3 or WAV file (up to 1 MiB and 10 seconds) and select **Custom** for each event that should use it.
 

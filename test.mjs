@@ -119,3 +119,42 @@ test('rating formats, density and validation',()=>{
   for(const [density,label] of Object.entries({low:'至多',medium:'适度',high:'每节标题'})) assert.ok(buildRules(Config({density})).includes(label))
   assert.throws(()=>Config({style:'unknown'}));assert.throws(()=>Config({extra:'a'.repeat(1001)}));assert.throws(()=>Config({criteria:'x'.repeat(501)}))
 })
+
+test('calculations are checked before a conclusion is stated',()=>{
+  const rules=buildRules(Config({}))
+  for(const term of [
+    '先核验，再下结论',
+    '先列关键结果表或核对点，再写结论',
+    '不在未算完时下判断',
+    '严格格式题只输出要求结果，不展示核对过程'
+  ]) assert.ok(rules.includes(term),term)
+  assert.match(buildRules(Config({length:'short'})),/严格格式题只输出要求结果/)
+})
+
+test('disabled headings and ratings have explicit fallback behavior',()=>{
+  const noHeadings=buildRules(Config({headings:false}))
+  assert.match(noHeadings,/不使用 Markdown 标题/)
+  assert.doesNotMatch(noHeadings,/##/)
+  const noRatings=buildRules(Config({ratings:false}))
+  assert.match(noRatings,/不主动套用评分模板/)
+  assert.match(noRatings,/用户明确要求评分时/)
+  assert.doesNotMatch(noRatings,/⭐|☆|进度条|百分制/)
+})
+
+test('short mode uses a lighter rule set and keeps the verification safeguards',()=>{
+  const normal=buildRules(Config({}))
+  const short=buildRules(Config({length:'short'}))
+  assert.ok(short.length<normal.length*0.75,`short ${short.length} vs normal ${normal.length}`)
+  for(const term of ['先核验，再下结论','先列关键结果表或核对点','不在未算完时下判断','严格格式题只输出要求结果','按内容自检','优先宿主原生引用','简短：只保留结论']) assert.ok(short.includes(term),term)
+  assert.doesNotMatch(short,/长标题自然换行|不猜训练出处|知识库仅标可披露的文档定位/)
+  const off=buildRules(Config({length:'short',sources:'off'}))
+  assert.match(off,/不编造链接/)
+  assert.doesNotMatch(off,/引用|第三方|查原文|知识库/)
+  const disabled=buildRules(Config({length:'short',headings:false,ratings:false,emoji:false}))
+  assert.doesNotMatch(disabled,/##|⭐|☆/)
+  assert.match(disabled,/不使用 Markdown 标题/)
+  assert.match(disabled,/不主动套用评分模板/)
+  const custom=buildRules(Config({length:'short',criteria:'每满两小时一星',extra:'保留原文 $&'}))
+  assert.match(custom,/评分标准：每满两小时一星/)
+  assert.ok(custom.includes('保留原文 $&'))
+})

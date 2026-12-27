@@ -4,6 +4,19 @@
 
 The entries below describe candidate builds and stable releases. Only tagged releases are published as GitHub Releases.
 
+## v1.2.0 — DSH 0.4 support and Brief · Light
+
+- Supports DSH `^0.3.0-rc.5 || ^0.4.0-rc.1` without a version exemption. Balanced remains the default.
+- **Brief** now uses its own compact rules (939 to 703 characters vs v1.1.0). In a single round of 24 questions on DeepSeek Flash without reasoning or tools, average total tokens fell from 851.0 to 708.4 in Brief mode. This is not a billing or accuracy estimate.
+- The brief rule keeps verified ordering, strict-format priority, compact source guidance and the heading/rating fallbacks. It deliberately omits some full source and knowledge-base detail; use Balanced or Detailed when those details matter.
+- The settings label is now “Brief · Light”; the feature is still prompt guidance and does not replace retrieval or verification. The UTC time-conversion case remains a known limitation with reasoning disabled.
+
+## v1.1.1 — Internal build included in v1.2.0
+
+- For calculations, comparisons, rankings, probabilities, time and unit conversions, the guidance now asks for the key result table or checkpoints before the conclusion. This addresses cases where the model wrote a wrong comparison in its opening summary and corrected it later.
+- Strict-format requests still output only the requested result, without exposing the internal check. Disabling headings now explicitly says not to use Markdown headings; disabling ratings now explicitly avoids proactively applying a rating template.
+- Known limitation: the UTC time-conversion case can still be miscalculated with reasoning disabled. This patch fixes the order of evidence and conclusion, not arithmetic ability; it does not claim improved factual accuracy.
+
 ## v1.1.0 — Stable release
 
 First stable release of the 1.1 line. It combines configurable reply formatting, optional source attribution guidance, local sound alerts, and bilingual interface and export support.

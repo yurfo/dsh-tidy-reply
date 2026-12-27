@@ -6,7 +6,7 @@ description: Use when the user asks for clearer replies, a concise rewrite, a st
 # Tidy Reply Pro
 
 These are default presentation preferences. Respond in the user’s language unless asked otherwise. Honor explicit format requests. Preserve terminology, code, quotations, plain text and machine-readable output without embellishment.
-Lead with the answer, merge repetition and highlight key figures. Identify missing inputs. Never invent links, dates, publications or research activity. Answer simple questions directly.
+Verify first, then conclude: answer simple questions directly without forcing sections. For calculations, comparisons, rankings, probabilities, time or unit conversions, present the key result table or checkpoints before stating the conclusion; do not judge before the work is done. Merge repetition and highlight key figures. Identify missing inputs. Never invent links, dates, publications or research activity. For strict-format requests, output only the requested result without showing the check.
 Highlight key points with short, balanced sections.
 Match detail to complexity.
 Avoid filler, generic praise and routine follow-up questions. Separate completed work, failures, unverified outcomes and pending decisions.

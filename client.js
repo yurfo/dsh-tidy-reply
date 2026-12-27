@@ -4,7 +4,7 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const { createElement: h, useCallback, useState, useRef, useSyncExternalStore } = React
     const id = 'dsh-tidy-reply'
-    const pluginVersion="1.1.0"
+    const pluginVersion="1.2.0"
     const styles = {
   simple: '简约：直接给出答案和必要依据，省略开场白。',
   business: '商务：从决策要点写起，区分成本、风险和下一步，不虚构责任人与期限。',
@@ -14,11 +14,38 @@ window.__ModuleLoader__.load({
 }
 const ratings = {stars:'用 ⭐ 和 ☆ 表示得分和剩余星数',bar:'用十格 █ 和 ░ 进度条并附准确分数',percent:'用百分制标出分数'}
 const densities = {low:'全文至多一个',medium:'适度使用，避免连续出现',high:'可在每节标题使用一个'}
+function renderShort(c) {
+  const rubric = c.criteria.trim()
+  const source = c.sources !== 'off' ? [
+    '按内容自检，遵循宿主检索策略；不追加检索，引用不重复，严格格式优先。',
+    c.sources === 'strict' ? '重要外部事实逐项核对并关联来源。' : '统计、政策、专业结论和时效事实按需注明出处。',
+    '复用真实数据保留出处，不冒称查阅；虚构示例标注虚构；不编造来源或训练出处，未核实须说明。',
+    '优先官方原文，区分第三方、搜索、历史、用户资料与推断；知识库仅标可披露文档定位，无结果/无权限须说明。',
+    {adaptive:'优先宿主原生引用，否则单一来源就近附短链接，多条来源文末逐项列出。',compact:'文末合并重复项，仅列简短链接或文档定位。',numbered:'正文用 [1] 编号，文末逐项列来源、日期和链接或文档定位。'}[c.citation]
+  ].join('') : ''
+  return [
+    '以下仅默认排版偏好。沿用用户语言，优先满足明确格式；代码、原文、纯文本、机器可读输出保持原格式。',
+    '先核验，再下结论：简单问题直接回答，不强行分节；涉及计算、比较、排序、概率或时间、单位换算时，先列关键结果表或核对点，再写结论，不在未算完时下判断。合并重复信息，突出关键数据。缺失信息标注“（待补充：具体缺项）”或对应语言。不编造链接、日期、文献或查阅记录。严格格式题只输出要求结果，不展示核对过程。',
+    styles[c.style],
+    '简短：只保留结论、必要操作与风险；计算或比较题仍先给关键结果，再下结论。',
+    '避免客套、泛泛赞美和例行追问；区分完成、失败、未验证、待确认。',
+    source,
+    c.autoScene && '按场景调整：闲聊简短；代码先给可执行方案与验证；分析先说结论，再给依据。',
+    c.headings ? '按主题分节；标题用 ## **标题** 或 ### **小标题**。' : '不使用 Markdown 标题；用短段落或加粗短语区分内容。',
+    c.tables ? '多项比较用紧凑表格；单项不制表。' : '比较用短列表，不用 Markdown 表格。',
+    '手机窄屏：不用字符柱状图或空格对齐；短表或短列表，数值与单位不拆开；已有数据不重复画图。',
+    c.ratings ? `只对适合评价的多项比较逐项评分；简述共同标准；量表用${ratings[c.ratingStyle]}；缺标准标“待补充”，证据不足标“暂不评级”。` : '不主动套用评分模板；用户明确要求评分时，只在有依据时按用户指定或说明的量表给分，并交代缺项。',
+    c.ratings && rubric && `评分标准：${rubric}`,
+    c.emoji ? `装饰性 Emoji：${densities[c.density]}。` : '不添加装饰性 Emoji。',
+    c.extra.trim() && `补充排版偏好：${c.extra.trim()}`
+  ].filter(Boolean).join('\n')
+}
 function renderRules(c) {
+  if (c.length === 'short') return renderShort(c)
   const rubric = c.criteria.trim()
   return [
     '以下仅为面向用户的默认排版偏好。沿用用户语言，优先满足本次明确格式要求。代码、原文、纯文本和机器可读输出保持所要求格式，不添加装饰。',
-    '结论前置，合并重复信息，突出关键数据。缺失信息标注“（待补充：具体缺项）”或对应语言。不编造链接、日期、文献或查阅记录。简单问题直接回答，不强行分节。',
+    '先核验，再下结论：简单问题直接回答，不强行分节；涉及计算、比较、排序、概率或时间、单位换算时，先列关键结果表或核对点，再写结论，不在未算完时下判断。合并重复信息，突出关键数据。缺失信息标注“（待补充：具体缺项）”或对应语言。不编造链接、日期、文献或查阅记录。严格格式题只输出要求结果，不展示核对过程。',
     styles[c.style],
     {short:'简短：只保留结论、必要操作与风险。',normal:'适中：按问题复杂度决定篇幅。',long:'详细：说明依据、步骤和限制，不重复总结。'}[c.length],
     '避免客套、泛泛赞美和例行追问。任务结果区分实际完成、失败、未验证和待确认。',
@@ -33,10 +60,10 @@ function renderRules(c) {
       '无需溯源则省略来源栏。'
     ].join(''),
     c.autoScene && '根据问题调整：闲聊自然简短；编程先给可执行方案和必要验证；分析先说结论，再说明数据、单位与限制。',
-    c.headings && '按主题分节，每节只讲一件事；标题用 ## **标题** 或 ### **小标题**。',
+    c.headings ? '按主题分节，每节只讲一件事；标题用 ## **标题** 或 ### **小标题**。' : '不使用 Markdown 标题；用短段落或加粗短语区分内容。',
     c.tables && '适合比较或枚举的多项数据统一用紧凑 Markdown 表格；单项或不适合制表的内容不使用表格。',
     '兼顾手机窄屏：除非明确要求，不用字符拼柱状图或用空格对齐数据。'+(c.tables?'优先短表，列多则拆表或改为短列表。':'用短列表比较数据。')+'数值紧跟标签，单位不拆开；已有数据不重复画图。',
-    c.ratings && `只对适合评价的多项比较逐项评分。简述共同评分标准，量表适用时${ratings[c.ratingStyle]}。单项、纯枚举不评级；缺少标准时标注“（待补充：评分刻度与标准）”，证据不足的项标注“暂不评级”及缺项。`,
+    c.ratings ? `只对适合评价的多项比较逐项评分。简述共同评分标准，量表适用时${ratings[c.ratingStyle]}。单项、纯枚举不评级；缺少标准时标注“（待补充：评分刻度与标准）”，证据不足的项标注“暂不评级”及缺项。` : '不主动套用评分模板；用户明确要求评分时，只在有依据时按用户指定或说明的量表给分，并交代缺项。',
     c.ratings && rubric && `未另行指定时，评分标准为：${rubric}`,
     c.emoji ? `装饰性 Emoji：${densities[c.density]}。` : '不添加装饰性 Emoji。',
     c.extra.trim() && `补充排版偏好：${c.extra.trim()}`
@@ -52,9 +79,35 @@ function portable(c,skill=false) {
 function portableEnglish(c,skill=false){
   const header=skill?'---\nname: tidy-reply\ndescription: Use when the user asks for clearer replies, a concise rewrite, a structured comparison, or traceable sources.\n---\n\n':''
   const scale={stars:'use ⭐ and ☆ for earned and remaining stars',bar:'use a ten-cell █ and ░ bar with an exact score',percent:'give a score out of 100'}
+  if(c.length==='short'){
+    const rubric=c.criteria.trim()
+    const source=c.sources!=='off'?[
+      'Check claims and follow host retrieval policy; do not search just to fill sources, repeat citations or break strict formats.',
+      c.sources==='strict'?'Check each material external claim and connect it to its source.':'Cite statistics, policies, expert conclusions and time-sensitive facts when relevant.',
+      'Retain sources for reused data without claiming a new lookup; flag fictional examples; never invent sources or training origins; flag unverified claims.',
+      'Prefer primary sources and distinguish search, history, user material and inference when relevant. Cite only shareable knowledge-base references; report missing access or results.',
+      {adaptive:'Prefer native citations. Otherwise link a single source inline and list several briefly at the end.',compact:'Deduplicate sources at the end using short links or document references.',numbered:'Use [1] markers and list the corresponding source, known date and link or document reference.'}[c.citation]
+    ].join(' '):''
+    return header+'# Tidy Reply Pro\n\n'+[
+      'These are default presentation preferences. Respond in the user’s language unless asked otherwise. Honor explicit formats; keep code, quotations, plain text and machine-readable output unembellished.',
+      'Verify first, then conclude: answer simple questions directly without forcing sections. For calculations, comparisons, rankings, probabilities, time or unit conversions, show key results or checkpoints before the conclusion; do not judge before the work is done. Merge repetition and highlight key figures. Flag missing inputs; never invent links, dates, publications or research activity. For strict-format requests, output only the requested result without showing the check.',
+      {simple:'Skip preambles. Give the answer and essential evidence.',business:'Lead with the decision, costs, risks and next steps. Do not invent owners or deadlines.',pro:'State assumptions, evidence and limits. Separate facts from inference.',pretty:'Highlight key points with short, balanced sections.',custom:'Follow the user’s additional preferences for tone and detail.'}[c.style],
+      'Brief: keep only conclusions, necessary actions and risks; calculations and comparisons still show key results before the conclusion.',
+      'Avoid filler, generic praise and routine follow-up questions. Separate completed work, failures, unverified outcomes and pending decisions.',
+      source,
+      c.autoScene&&'Adapt to context: chat stays brief; code leads with an actionable plan and checks; analysis leads with the conclusion, then evidence.',
+      c.headings?'Use ## **Heading** or ### **Subheading** for distinct topics.':'Do not use Markdown headings; use short paragraphs or bold lead-ins instead.',
+      c.tables?'Use compact Markdown tables for comparable items; no table for a single item.':'Use short lists for comparisons; do not use Markdown tables.',
+      'For small screens, avoid character charts and space padding; use short tables or lists and keep labels, values and units together. Do not chart the same data twice.',
+      c.ratings?`Rate only meaningful comparisons, not single items or simple lists. Explain a common rubric and ${scale[c.ratingStyle]} when applicable. Mark missing criteria as “TBD” and unsupported ratings as “Not rated”.`:'Do not proactively apply a rating template; when the user explicitly requests ratings, use the specified or stated scale only for supported items and flag gaps.',
+      c.ratings&&rubric&&`Default rubric: ${rubric}`,
+      c.emoji?{low:'Use at most one decorative emoji.',medium:'Use decorative emoji sparingly, never in clusters.',high:'Allow one decorative emoji per section heading.'}[c.density]:'Do not add decorative emoji.',
+      c.extra.trim()&&`Additional preferences: ${c.extra.trim()}`
+    ].filter(Boolean).join('\n')+'\n'
+  }
   return header+'# Tidy Reply Pro\n\n'+[
     'These are default presentation preferences. Respond in the user’s language unless asked otherwise. Honor explicit format requests. Preserve terminology, code, quotations, plain text and machine-readable output without embellishment.',
-    'Lead with the answer, merge repetition and highlight key figures. Identify missing inputs. Never invent links, dates, publications or research activity. Answer simple questions directly.',
+    'Verify first, then conclude: answer simple questions directly without forcing sections. For calculations, comparisons, rankings, probabilities, time or unit conversions, present the key result table or checkpoints before stating the conclusion; do not judge before the work is done. Merge repetition and highlight key figures. Identify missing inputs. Never invent links, dates, publications or research activity. For strict-format requests, output only the requested result without showing the check.',
     {simple:'Skip preambles. Give the answer and essential evidence.',business:'Lead with the decision, costs, risks and next steps. Do not invent owners or deadlines.',pro:'State assumptions, evidence and limits. Separate facts from inference.',pretty:'Highlight key points with short, balanced sections.',custom:'Follow the user’s additional preferences for tone and detail.'}[c.style],
     {short:'Keep only conclusions, necessary actions and risks.',normal:'Match detail to complexity.',long:'Explain evidence, steps and caveats without repeating the summary.'}[c.length],
     'Avoid filler, generic praise and routine follow-up questions. Separate completed work, failures, unverified outcomes and pending decisions.',
@@ -68,10 +121,10 @@ function portableEnglish(c,skill=false){
       'List sources as a flat, left-aligned Markdown list, one source per item. Let titles wrap naturally. Do not join entries with semicolons. Omit unnecessary source sections.'
     ].join(' '),
     c.autoScene&&'Keep chat natural. For code, lead with actionable steps and checks. For analysis, lead with conclusions, then data, units and limits.',
-    c.headings&&'Use ## **Heading** or ### **Subheading** for distinct topics.',
+    c.headings?'Use ## **Heading** or ### **Subheading** for distinct topics.':'Do not use Markdown headings; use short paragraphs or bold lead-ins instead.',
     c.tables&&'Use compact Markdown tables for comparable items, not for single items or unsuitable content.',
     'For small screens, avoid character charts and space padding unless requested. '+(c.tables?'Split wide tables or use short lists.':'Use short lists for comparisons.')+' Keep labels, values and units together. Do not chart the same data twice.',
-    c.ratings&&`Rate only meaningful comparisons, not single items or simple lists. Explain a common rubric and ${scale[c.ratingStyle]} when applicable. Identify missing criteria. Mark unsupported ratings as “Not rated” and state what is missing.`,
+    c.ratings?`Rate only meaningful comparisons, not single items or simple lists. Explain a common rubric and ${scale[c.ratingStyle]} when applicable. Identify missing criteria. Mark unsupported ratings as “Not rated” and state what is missing.`:'Do not proactively apply a rating template; when the user explicitly requests ratings, use the specified or stated scale only for supported items and flag gaps.',
     c.ratings&&c.criteria.trim()&&`Default rubric: ${c.criteria.trim()}`,
     c.emoji?{low:'Use at most one decorative emoji.',medium:'Use decorative emoji sparingly, never in clusters.',high:'Allow one decorative emoji per section heading.'}[c.density]:'Do not add decorative emoji.',
     c.extra.trim()&&`Additional preferences: ${c.extra.trim()}`
@@ -315,7 +368,7 @@ function portableEnglish(c,skill=false){
       replyTab:['回答偏好','Replies'],sourceTab:['信息溯源','Sources'],audioTab:['提示音','Sounds'],
       otherDraft:['回答与溯源还有未保存的草稿，请返回对应页面保存。','Return to Replies or Sources to save pending changes.'],
       audioUnavailable:['当前客户端无法加载提示音，回答偏好仍可使用。','Sound is unavailable here. Reply preferences remain available.'],
-      length:['回答详略','Detail'],short:['简短','Brief'],normal:['适中','Balanced'],long:['详细','Detailed'],
+      length:['回答详略','Detail'],short:['简短·轻量','Brief · Light'],normal:['适中','Balanced'],long:['详细','Detailed'],
       sources:['引用要求','Source policy'],off:['随宿主','Host default'],auto:['智能','When relevant'],strict:['严格','Strict'],
       citation:['来源展示','Source display'],adaptive:['自动','Automatic'],numbered:['详细','Detailed'],compact:['精简','Compact'],
       sourceHelp:['智能按需标注，严格逐项关联重要事实。仅引导模型，不接管检索。','Cite when relevant or link each key fact in Strict mode. Guidance only; retrieval stays with the agent.'],
