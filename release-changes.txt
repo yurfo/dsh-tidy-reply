@@ -1,0 +1,175 @@
+@@ CHANGELOG.md 5 5
+
+## v1.2.1 — Sidebar access and quick pause
+
+- Restore the missing settings panel on the DSH 0.4 plugin detail page while keeping the legacy Settings entry.
+- See the current state in the expanded sidebar. Open Tidy Reply Pro and toggle **Reply formatting and sources** at the top. The change saves immediately and applies to the next reply. Save or discard pending edits first.
+- Pausing leaves saved preferences, exports and local sounds available. Use the plugin manager to disable the entire plugin.
+- Expand the English and Chinese descriptions with examples, setup instructions and the limits of citation guidance.
+@@ CHANGELOG.zh-CN.md 5 5
+
+## v1.2.1 — 侧栏入口与快捷开关
+
+- 修复 DSH 0.4 插件详情页不显示设置面板的问题，保留旧版设置入口。
+- 展开左侧栏即可查看「清晰回答 Pro」的开关状态。点击该行，在面板顶部切换「回答排版与溯源」。切换即时保存，从下一次回答生效；有未保存的草稿时，请先保存或放弃草稿。
+- 暂停时保留偏好、导出功能和本机提示音。若要停用整个插件，请使用插件管理器。
+- 补充中英文插件简介，说明适用场景、设置步骤和引用提示的局限。
+@@ README.md 10 11
+**v1.2.1 · Sidebar access and quick pause** — [Changelog](CHANGELOG.md) · [Latest stable release](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [Report an issue](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT](LICENSE)
+@@ README.md 30 31
+2. Enable the plugin. Open **Tidy Reply Pro** in the sidebar or **Plugins → Installed → Tidy Reply Pro**. The **Reply formatting and sources** switch saves immediately. Turning it off pauses the rules without changing saved preferences or local alerts. Use the plugin manager to disable the entire plugin.
+@@ README.zh-CN.md 10 11
+**v1.2.1 · 侧栏入口与快捷开关** — [更新日志](CHANGELOG.zh-CN.md) · [最新正式版](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [反馈问题](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT 许可](LICENSE)
+@@ README.zh-CN.md 30 31
+2. 启用后点击左侧栏的 **清晰回答 Pro**，或进入 **插件 → 已安装 → 清晰回答 Pro**。顶部「回答排版与溯源」开关即时保存，关闭后不再向模型发送这些规则，不影响已保存的偏好或本机提示音。彻底停用插件请用插件管理器。
+@@ i18n.test.mjs 46 46
+test('built client registers the same panel on Plugins and legacy Settings independently',()=>{
+  const client=text('client.js')
+  const pkg=JSON.parse(text('package.json'))
+  assert.ok(client.includes(`const id = '${pkg.name}'`))
+  const start=client.indexOf('ctx.slots.inject(')
+  const end=client.indexOf('\n      }',start)
+  assert.ok(start>=0 && end>start)
+  const components={'plugins.bundle.config':'Panel','settings.section':'Panel','settings.section.icon':'Logo','main':'MainPanel','sidebar.panellist':'SidebarIcon','sidebar.panellist.trailing':'SidebarState'}
+  const names=[...new Set(Object.values(components))]
+  const register=Function('ctx','id','t',...names,client.slice(start,end))
+  for(const available of [['plugins.bundle.config'],['settings.section','settings.section.icon'],['main','sidebar.panellist'],Object.keys(components)]){
+    const entries=new Map()
+    const slots={
+      inject(name,bind){if(available.includes(name))bind()},
+      register({name,key,id,label,order},component){
+        assert.equal(name==='plugins.bundle.config'||name==='main'?key:id,pkg.name)
+        if(name==='sidebar.panellist'){assert.equal(label(),'title');assert.equal(order,25)}
+        assert.ok(!entries.has(name))
+        entries.set(name,component)
+      }
+    }
+    register({slots},pkg.name,k=>k,...names)
+    assert.equal(entries.size,available.length)
+    for(const name of available) assert.equal(entries.get(name),components[name])
+  }
+})
+@@ index.js 7 7
+  replyEnabled: flag('应用回答排版与溯源偏好，不影响本机提示音。','Apply reply formatting and source guidance without changing local sounds.'),
+@@ index.js 23 23
+  if (!config.replyEnabled.get()) return ''
+@@ locale/en.json 0 1
+{
+  "meta": {
+    "title": "Tidy Reply Pro",
+    "description": "Clear answers. Traceable sources. Ask for direct answers to simple questions, compare key figures in compact tables and rate options against your own criteria. Prompt the model to cite important claims and flag what it could not verify.\n\nOpen Tidy Reply Pro in the sidebar. Choose style and detail in Replies, set citation preferences in Sources, or export rules or a Skill. Sounds offers local alerts for completed replies, input requests and errors. Alerts are off by default.\n\nPreferences go into the model prompt and do not replace fact-checking. Turn off the top switch to pause formatting and citation guidance without losing your settings or changing local alerts."
+  }
+}
+@@ locale/zh.json 0 1
+{
+  "meta": {
+    "title": "清晰回答 Pro",
+    "description": "让 AI 回答更清晰，更有依据。简单问题直接答，比较方案时先用短表列出关键数据，再按你的标准评分。遇到重要事实，提醒 AI 标注出处，说明哪些信息尚未核实。\n\n点击左侧「清晰回答 Pro」，在「回答偏好」里选择风格和详略，在「信息溯源」里设置引用方式。你还可以导出通用规则或 Skill，或在「提示音」里为回答完成、等待确认和报错设置本机提醒（默认关闭）。\n\n偏好随提示词发送给模型，不替代事实核查。关闭面板顶部开关即可暂停发送排版与溯源规则，保留原有偏好，不影响本机提示音。"
+  }
+}
+@@ package-lock.json 2 3
+  "version": "1.2.1",
+@@ package-lock.json 8 9
+      "version": "1.2.1",
+@@ package.json 2 3
+  "version": "1.2.1",
+@@ src/preferences.js 4 4
+    // The live pause switch is profile state, not part of imported or exported preferences.
+    function replyState(snap) {
+      if (snap.status==='ready' && typeof snap.value?.replyEnabled==='boolean') return snap.value.replyEnabled
+    }
+    async function switchReplies(form,snap) {
+      const current=replyState(snap)
+      if (current===undefined || !snap.writable || !Number.isSafeInteger(snap.revision)) return false
+      return form.mutate([{op:'set',path:['replyEnabled'],value:!current}],snap.revision)
+    }
+@@ src/preferences.js 20 21
+export {config,defaults,legacy,replyState,switchReplies}
+@@ src/settings.js 25 25
+      back: ['返回对话','Back to chat'],
+      replyEnabled: ['回答排版与溯源','Reply formatting and sources'],
+      stateOn: ['开','On'],stateOff: ['关','Off'],
+      switchOn: ['已开启 · 下次回答会使用你的偏好，提示音单独设置。','On · Applies to the next reply. Local sounds are independent.'],
+      switchOff: ['已暂停 · 保留偏好，不再发送排版与溯源规则。本机提示音不受影响。','Paused · Your settings are saved. No formatting or source instructions are sent. Local sounds are unchanged.'],
+      switchDraft: ['请先保存或放弃草稿，再切换。','Save or discard your draft before switching.'],
+      switchFailed: ['切换未成功，请核对当前状态后重试。','Could not switch. Check the current state and try again.'],
+      switchUnavailable: ['请重启 DSH 并刷新页面以加载快捷开关。','Restart DSH and refresh the page to load this switch.'],
+@@ src/settings.js 30 31
+      intro: ['开启时，当前配置下的对话会将偏好发送给模型。请勿填写敏感信息。','When enabled, preferences go to the model in chats using this profile. Do not enter secrets.'],
+@@ src/settings.js 100 100
+      const [switchStatus,setSwitchStatus] = useState('')
+@@ src/settings.js 105 105
+      const enabled=replyState(snap)
+      async function changeEnabled() {
+        if (locked || edit || enabled===undefined) return
+        setBusy(true); setSwitchStatus('saving'); say('')
+        try { setSwitchStatus(await switchReplies(form,snap)?'':'switchFailed') }
+        catch { setSwitchStatus('switchFailed') } finally { setBusy(false) }
+      }
+@@ src/settings.js 107 107
+        setSwitchStatus('')
+@@ src/settings.js 151 151
+        h('div',{className:'trp-card'},h('div',{className:'trp-row'},
+          h('div',null,h('strong',null,t('replyEnabled')),
+            h('small',{role:'status'},t(enabled===undefined?'switchUnavailable':enabled?'switchOn':'switchOff')),
+            (switchStatus || edit) && h('small',{role:'status',className:switchStatus==='switchFailed'?'trp-error':undefined},t(edit?'switchDraft':switchStatus))),
+          enabled!==undefined && h('button',{type:'button',role:'switch','aria-label':t('replyEnabled'),'aria-checked':enabled,disabled:locked||!!edit,onClick:changeEnabled},h('span')))),
+@@ src/settings.js 164 165
+      inject:['slots','locale','configForms','theme','layout'],
+@@ src/settings.js 184 184
+        function SidebarIcon({size=18}) {
+          return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
+            h('path',{d:'M3 5h18M3 11h12M3 17h6m3 0 3 3 6-7'}))
+        }
+        function StateLabel() {
+          useSnapshot(ctx.locale)
+          const form=React.useMemo(()=>ctx.configForms.get(id),[])
+          const enabled=replyState(useSnapshot(form))
+          if (enabled===undefined) return null
+          return h('span',{style:{fontSize:12,color:enabled?'var(--dsw-alias-brand-primary)':'var(--dsw-alias-label-secondary)'}},t(enabled?'stateOn':'stateOff'))
+        }
+        function SidebarState({wide,useRemoteAccess}) {
+          const read=useRemoteAccess('settings/describe')
+          return wide && read ? h(StateLabel) : null
+        }
+        function MainPanel(props) {
+          useSnapshot(ctx.locale)
+          return h('section',{'aria-label':t('title'),style:{height:'100%',minHeight:0,width:'100%',minWidth:0,overflowY:'auto',color:'var(--dsw-alias-label-primary)'}},
+            h('div',{style:{maxWidth:800,marginInline:'auto',padding:'20px clamp(16px,4vw,40px) 36px'}},
+              h('button',{type:'button',onClick:()=>ctx.layout.selectPanel(null),style:{font:'inherit',fontSize:13,padding:'8px 0',background:'none',border:0,color:'var(--dsw-alias-label-secondary)',cursor:'pointer'}},'← ',t('back')),
+              h(Panel,props)))
+        }
+        ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:id},MainPanel))
+        ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id,order:25,label:()=>t('title')},SidebarIcon))
+        ctx.slots.inject('sidebar.panellist.trailing',()=>ctx.slots.register({name:'sidebar.panellist.trailing',id},SidebarState))
+        // The Plugins page can be present without the legacy Settings section factory.
+        ctx.slots.inject('plugins.bundle.config',()=>ctx.slots.register({name:'plugins.bundle.config',key:id},Panel))
+@@ test.mjs 4 5
+import {config,defaults,legacy,replyState,switchReplies} from './src/preferences.js'
+@@ test.mjs 22 23
+  assert.deepEqual({...defaults,replyEnabled:true},Object.fromEntries(Object.entries(Config({})).map(([k,v])=>[k,v.get()])))
+})
+test('pausing and resuming leaves reply drafts and portable preferences intact',()=>{
+  let active=true
+  const settings=Config({length:'short',extra:'my preference'})
+  settings.replyEnabled={get:()=>active}
+  const initial=buildRules(settings)
+  assert.match(initial,/my preference/)
+  active=false
+  assert.equal(buildRules(settings),'')
+  assert.deepEqual(config({...defaults,replyEnabled:false}),defaults)
+  active=true
+  assert.equal(buildRules(settings),initial)
+})
+test('quick switch writes only its field at the observed revision and respects access',async()=>{
+  const writes=[]
+  const form={mutate:(...args)=>{writes.push(args);return true}}
+  const snap={status:'ready',writable:true,revision:3,value:{replyEnabled:true,extra:'keep'}}
+  for (const partial of [{status:'loading'},{value:{}},{revision:undefined},{writable:false}]) {
+    assert.equal(await switchReplies(form,{...snap,...partial}),false)
+  }
+  assert.equal(replyState({...snap,status:'unavailable'}),undefined)
+  assert.equal(await switchReplies(form,snap),true)
+  assert.equal(await switchReplies(form,{...snap,revision:4,value:{replyEnabled:false}}),true)
+  assert.deepEqual(writes,[[[{op:'set',path:['replyEnabled'],value:false}],3],[[{op:'set',path:['replyEnabled'],value:true}],4]])
+  assert.equal(await switchReplies({mutate:()=>false},snap),false)
