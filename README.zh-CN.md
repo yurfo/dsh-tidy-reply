@@ -8,7 +8,7 @@
 
 先核对关键数据，再给结论。简单问题直接答；计算、比较、排序、概率和换算题先给关键结果，再写结论。复杂比较用短表格，重要数据保留可追溯的出处，手机上也能逐条查看来源。
 
-**v1.2.0 · 轻量短版** — [更新日志](CHANGELOG.zh-CN.md) · [最新正式版](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [反馈问题](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT 许可](LICENSE)
+**v1.2.1 · 侧栏入口与快捷开关** — [更新日志](CHANGELOG.zh-CN.md) · [最新正式版](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [反馈问题](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT 许可](LICENSE)
 
 ## 选择一种使用方式
 
@@ -28,7 +28,7 @@
    github:yurfo/dsh-tidy-reply
    ```
 
-2. 启用插件，打开 **设置 → 清晰回答 Pro**。如未看到入口，请刷新页面并确认插件已启用。
+2. 启用后点击左侧栏的 **清晰回答 Pro**，或进入 **插件 → 已安装 → 清晰回答 Pro**。顶部「回答排版与溯源」开关即时保存，关闭后不再向模型发送这些规则，不影响已保存的偏好或本机提示音。彻底停用插件请用插件管理器。
 3. 选择回答风格和引用要求，点击 **保存回答与溯源**。标题旁可查看版本号。
 
 **从旧版升级？** 请先导出 JSON 偏好备份，不要同时加载两个同名插件。声明的 DSH 兼容范围为 `^0.3.0-rc.5 || ^0.4.0-rc.1`。正式版尚未完成飞牛、Docker 和桌面端的全面实机验收。

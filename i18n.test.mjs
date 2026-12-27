@@ -44,3 +44,29 @@ test('client bundles English exporter and both translated settings and sound lab
   assert.ok(text('client.js').includes(portableEnglish.toString()))
   assert.ok(dict.sndMain)
 })
+test('built client registers the same panel on Plugins and legacy Settings independently',()=>{
+  const client=text('client.js')
+  const pkg=JSON.parse(text('package.json'))
+  assert.ok(client.includes(`const id = '${pkg.name}'`))
+  const start=client.indexOf('ctx.slots.inject(')
+  const end=client.indexOf('\n      }',start)
+  assert.ok(start>=0 && end>start)
+  const components={'plugins.bundle.config':'Panel','settings.section':'Panel','settings.section.icon':'Logo','main':'MainPanel','sidebar.panellist':'SidebarIcon','sidebar.panellist.trailing':'SidebarState'}
+  const names=[...new Set(Object.values(components))]
+  const register=Function('ctx','id','t',...names,client.slice(start,end))
+  for(const available of [['plugins.bundle.config'],['settings.section','settings.section.icon'],['main','sidebar.panellist'],Object.keys(components)]){
+    const entries=new Map()
+    const slots={
+      inject(name,bind){if(available.includes(name))bind()},
+      register({name,key,id,label,order},component){
+        assert.equal(name==='plugins.bundle.config'||name==='main'?key:id,pkg.name)
+        if(name==='sidebar.panellist'){assert.equal(label(),'title');assert.equal(order,25)}
+        assert.ok(!entries.has(name))
+        entries.set(name,component)
+      }
+    }
+    register({slots},pkg.name,k=>k,...names)
+    assert.equal(entries.size,available.length)
+    for(const name of available) assert.equal(entries.get(name),components[name])
+  }
+})

@@ -4,6 +4,13 @@
 
 The entries below describe candidate builds and stable releases. Only tagged releases are published as GitHub Releases.
 
+## v1.2.1 — Sidebar access and quick pause
+
+- Restore the missing settings panel on the DSH 0.4 plugin detail page while keeping the legacy Settings entry.
+- See the current state in the expanded sidebar. Open Tidy Reply Pro and toggle **Reply formatting and sources** at the top. The change saves immediately and applies to the next reply. Save or discard pending edits first.
+- Pausing leaves saved preferences, exports and local sounds available. Use the plugin manager to disable the entire plugin.
+- Expand the English and Chinese descriptions with examples, setup instructions and the limits of citation guidance.
+
 ## v1.2.0 — DSH 0.4 support and Brief · Light
 
 - Supports DSH `^0.3.0-rc.5 || ^0.4.0-rc.1` without a version exemption. Balanced remains the default.

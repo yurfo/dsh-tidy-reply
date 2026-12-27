@@ -8,7 +8,7 @@
 
 Verify the key numbers first, then give the conclusion. Simple questions can still get a one-line answer; calculations and comparisons show the key results before the conclusion. Compare options in a compact table, and follow important claims back to their sources.
 
-**v1.2.0 · Light brief release** — [Changelog](CHANGELOG.md) · [Latest stable release](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [Report an issue](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT](LICENSE)
+**v1.2.1 · Sidebar access and quick pause** — [Changelog](CHANGELOG.md) · [Latest stable release](https://github.com/yurfo/dsh-tidy-reply/releases/latest) · [Report an issue](https://github.com/yurfo/dsh-tidy-reply/issues) · [MIT](LICENSE)
 
 ## Choose one way to use it
 
@@ -28,7 +28,7 @@ Use one method per agent to avoid duplicate instructions. The Skill and Markdown
    github:yurfo/dsh-tidy-reply
    ```
 
-2. Enable the plugin. Open **Settings → Tidy Reply Pro**. If it is missing, refresh the page and check that the plugin is enabled.
+2. Enable the plugin. Open **Tidy Reply Pro** in the sidebar or **Plugins → Installed → Tidy Reply Pro**. The **Reply formatting and sources** switch saves immediately. Turning it off pauses the rules without changing saved preferences or local alerts. Use the plugin manager to disable the entire plugin.
 3. Pick a reply style and source policy, then select **Save replies & sources**. The version appears beside the title.
 
 **Upgrading?** Export your preferences as JSON first. Avoid loading two copies of the plugin. The declared DSH version range is `^0.3.0-rc.5 || ^0.4.0-rc.1`. This release has not yet been fully validated across all fnOS, Docker and desktop setups.

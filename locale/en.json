@@ -1,1 +1,6 @@
-{"meta":{"title":"Tidy Reply Pro","description":"Clear answers. Traceable sources. Customize detail, tables, ratings and citations. Export rules or a Skill. Local sounds are off by default. Preferences enter the prompt. Results depend on the model and tools."}}
+{
+  "meta": {
+    "title": "Tidy Reply Pro",
+    "description": "Clear answers. Traceable sources. Ask for direct answers to simple questions, compare key figures in compact tables and rate options against your own criteria. Prompt the model to cite important claims and flag what it could not verify.\n\nOpen Tidy Reply Pro in the sidebar. Choose style and detail in Replies, set citation preferences in Sources, or export rules or a Skill. Sounds offers local alerts for completed replies, input requests and errors. Alerts are off by default.\n\nPreferences go into the model prompt and do not replace fact-checking. Turn off the top switch to pause formatting and citation guidance without losing your settings or changing local alerts."
+  }
+}

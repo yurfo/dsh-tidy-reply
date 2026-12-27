@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Config, buildRules, apply } from './index.js'
 import {portable} from './rules.js'
-import {config,defaults,legacy} from './src/preferences.js'
+import {config,defaults,legacy,replyState,switchReplies} from './src/preferences.js'
 test('narrow displays: avoid text charts, honor table toggle and explicit rating style',()=>{
   for(const tables of [true,false]){
     const c=Config({tables,ratingStyle:'bar'})
@@ -20,7 +20,32 @@ test('strict import of 1.0 and 1.1 JSON; reject invalid or partial drafts',()=>{
   assert.deepEqual(accepted,{...defaults,style:'pro',criteria:'a',emoji:false})
   assert.deepEqual(config({...accepted,sources:'off'},true),{...accepted,sources:'off'})
   for(const bad of [null,[],{}, {...old,unexpected:true},{...defaults,style:null},{...defaults,extra:'x'.repeat(1001)}]) assert.throws(()=>config(bad,true))
-  assert.deepEqual(defaults,Object.fromEntries(Object.entries(Config({})).map(([k,v])=>[k,v.get()])))
+  assert.deepEqual({...defaults,replyEnabled:true},Object.fromEntries(Object.entries(Config({})).map(([k,v])=>[k,v.get()])))
+})
+test('pausing and resuming leaves reply drafts and portable preferences intact',()=>{
+  let active=true
+  const settings=Config({length:'short',extra:'my preference'})
+  settings.replyEnabled={get:()=>active}
+  const initial=buildRules(settings)
+  assert.match(initial,/my preference/)
+  active=false
+  assert.equal(buildRules(settings),'')
+  assert.deepEqual(config({...defaults,replyEnabled:false}),defaults)
+  active=true
+  assert.equal(buildRules(settings),initial)
+})
+test('quick switch writes only its field at the observed revision and respects access',async()=>{
+  const writes=[]
+  const form={mutate:(...args)=>{writes.push(args);return true}}
+  const snap={status:'ready',writable:true,revision:3,value:{replyEnabled:true,extra:'keep'}}
+  for (const partial of [{status:'loading'},{value:{}},{revision:undefined},{writable:false}]) {
+    assert.equal(await switchReplies(form,{...snap,...partial}),false)
+  }
+  assert.equal(replyState({...snap,status:'unavailable'}),undefined)
+  assert.equal(await switchReplies(form,snap),true)
+  assert.equal(await switchReplies(form,{...snap,revision:4,value:{replyEnabled:false}}),true)
+  assert.deepEqual(writes,[[[{op:'set',path:['replyEnabled'],value:false}],3],[[{op:'set',path:['replyEnabled'],value:true}],4]])
+  assert.equal(await switchReplies({mutate:()=>false},snap),false)
 })
 
 test('old settings keep values and receive new defaults',()=>{

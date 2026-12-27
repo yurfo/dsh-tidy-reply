@@ -23,12 +23,20 @@ window.__ModuleLoader__.load({
       more:['更多设置','More options'],md:['导出通用规则','Export rules'],skill:['导出 Skill','Export Skill'],
       privacy:['导出包含当前草稿的评分标准和补充文字，请勿分享隐私。声音偏好仅限本机，不随文件导出。','Exports may include your rubric and custom text. Review before sharing. Device audio settings are excluded.'],
       title: ['清晰回答 Pro','Tidy Reply Pro'],
+      back: ['返回对话','Back to chat'],
+      replyEnabled: ['回答排版与溯源','Reply formatting and sources'],
+      stateOn: ['开','On'],stateOff: ['关','Off'],
+      switchOn: ['已开启 · 下次回答会使用你的偏好，提示音单独设置。','On · Applies to the next reply. Local sounds are independent.'],
+      switchOff: ['已暂停 · 保留偏好，不再发送排版与溯源规则。本机提示音不受影响。','Paused · Your settings are saved. No formatting or source instructions are sent. Local sounds are unchanged.'],
+      switchDraft: ['请先保存或放弃草稿，再切换。','Save or discard your draft before switching.'],
+      switchFailed: ['切换未成功，请核对当前状态后重试。','Could not switch. Check the current state and try again.'],
+      switchUnavailable: ['请重启 DSH 并刷新页面以加载快捷开关。','Restart DSH and refresh the page to load this switch.'],
       requested: ['已请求下载，请查看浏览器下载记录。','Download requested. Check your browser’s downloads.'],
       exportLanguage: ['zh','en'],
       exportHint: ['Skill 和通用规则按界面语言导出，保留自定义文字原文。','Skills and rules use the interface language. Custom text stays as written.'],
       star: ['去 GitHub 点 Star','Star on GitHub'],
       starHint: ['在新标签页打开项目，登录 GitHub 后点击 Star 支持项目。','Open the repository in a new tab, sign in and select Star to support the project.'],
-      intro: ['保存后应用于当前配置下的对话。偏好会发送给模型，请勿填写敏感信息。','Saved preferences apply to chats in this profile and go to the model. Do not enter secrets.'],
+      intro: ['开启时，当前配置下的对话会将偏好发送给模型。请勿填写敏感信息。','When enabled, preferences go to the model in chats using this profile. Do not enter secrets.'],
       style: ['回答风格','Reply style'], simple: ['简约','Simple'], business: ['商务','Business'], pro: ['专业','Expert'], pretty: ['精美','Polished'], custom: ['自定义','Custom'],
       autoScene: ['自动适应对话场景','Adapt to the conversation'], sceneHint: ['引导模型区分闲聊、代码与数据分析。','Ask the model to distinguish chat, code and analysis.'],
       preview: ['排版预览','Layout preview'], simulated: ['固定示例，仅预览排版，不模拟详略、溯源或补充文字。','Layout sample only. Does not simulate detail, citations or custom text.'],
@@ -98,13 +106,22 @@ window.__ModuleLoader__.load({
       const [downloadStatus,setDownloadStatus] = useState('')
       const [notice,say] = useState('')
       const [busy,setBusy] = useState(false)
+      const [switchStatus,setSwitchStatus] = useState('')
       const file = useRef(null)
       if (snap.status !== 'ready' || !Number.isSafeInteger(snap.revision)) return h('p',{role:'status'},t(snap.status==='loading' && !state.error?'loading':'unavailable'))
       const c = edit?.draft ?? config(snap.value)
       const conflict = edit && edit.revision !== snap.revision && !busy
       const locked = !writable || !snap.writable || busy
+      const enabled=replyState(snap)
+      async function changeEnabled() {
+        if (locked || edit || enabled===undefined) return
+        setBusy(true); setSwitchStatus('saving'); say('')
+        try { setSwitchStatus(await switchReplies(form,snap)?'':'switchFailed') }
+        catch { setSwitchStatus('switchFailed') } finally { setBusy(false) }
+      }
       const invalid = Object.keys(limits).some(k => c[k].length > limits[k])
       function stage(draft, reset=false, message='') {
+        setSwitchStatus('')
         setEdit({ draft, revision:edit?.revision ?? snap.revision, reset })
         setDownloadStatus(''); say(message)
       }
@@ -149,6 +166,11 @@ window.__ModuleLoader__.load({
           h('span',{style:{fontSize:12,lineHeight:'20px',whiteSpace:'nowrap',border:'1px solid currentColor',borderRadius:12,paddingInline:8}},'v'+pluginVersion),
           h('a',{className:'trp-star',href:'https://github.com/yurfo/dsh-tidy-reply',target:'_blank',rel:'noopener noreferrer',title:t('starHint'),'aria-label':t('star')+' · '+t('starHint')},
             h('span',{'aria-hidden':true,style:{fontSize:18,lineHeight:1}},'☆'),t('star'),h('span',{'aria-hidden':true},'↗'))),h('small',null,t('intro'))),
+        h('div',{className:'trp-card'},h('div',{className:'trp-row'},
+          h('div',null,h('strong',null,t('replyEnabled')),
+            h('small',{role:'status'},t(enabled===undefined?'switchUnavailable':enabled?'switchOn':'switchOff')),
+            (switchStatus || edit) && h('small',{role:'status',className:switchStatus==='switchFailed'?'trp-error':undefined},t(edit?'switchDraft':switchStatus))),
+          enabled!==undefined && h('button',{type:'button',role:'switch','aria-label':t('replyEnabled'),'aria-checked':enabled,disabled:locked||!!edit,onClick:changeEnabled},h('span')))),
         h('div',{className:'trp-tools',role:'group','aria-label':t('title')},['replyTab','sourceTab','audioTab'].map(k=>button(k,()=>setTab(k),{key:k,disabled:busy,'aria-pressed':tab===k}))),
         tab==='audioTab'?h(React.Fragment,null,edit&&h('small',{role:'status'},t('otherDraft')),h(AudioPage)):h(React.Fragment,null,
         tab==='sourceTab'?group('sourceTab',select('sources'),c.sources!=='off'&&select('citation'),h('div',{style:{paddingBlock:12}},c.sources!=='off'&&h('p',null,t('sourceHelp')),h('small',{'aria-live':'polite'},t(c.sources==='off'?'offHelp':c.citation+'Help')))):h(React.Fragment,null,
@@ -162,7 +184,7 @@ window.__ModuleLoader__.load({
           edit && button('discard',()=>{setEdit(null);say('')},{disabled:busy}),button('save',save,{className:'trp-save',disabled:locked||!edit||!!conflict||invalid})))
     }
     return {
-      inject:['slots','locale','configForms','theme'],
+      inject:['slots','locale','configForms','theme','layout'],
       apply(ctx) {
         ctx.effect(()=>ctx.locale.register(id,{zh:dict(0),en:dict(1)}))
         const t = ctx.locale.bind(id)
@@ -182,6 +204,33 @@ window.__ModuleLoader__.load({
           if (!read) return h('p',null,t('denied'))
           return h(Editor,{forms:ctx.configForms,writable:write,t,Logo,AudioPage})
         }
+        function SidebarIcon({size=18}) {
+          return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
+            h('path',{d:'M3 5h18M3 11h12M3 17h6m3 0 3 3 6-7'}))
+        }
+        function StateLabel() {
+          useSnapshot(ctx.locale)
+          const form=React.useMemo(()=>ctx.configForms.get(id),[])
+          const enabled=replyState(useSnapshot(form))
+          if (enabled===undefined) return null
+          return h('span',{style:{fontSize:12,color:enabled?'var(--dsw-alias-brand-primary)':'var(--dsw-alias-label-secondary)'}},t(enabled?'stateOn':'stateOff'))
+        }
+        function SidebarState({wide,useRemoteAccess}) {
+          const read=useRemoteAccess('settings/describe')
+          return wide && read ? h(StateLabel) : null
+        }
+        function MainPanel(props) {
+          useSnapshot(ctx.locale)
+          return h('section',{'aria-label':t('title'),style:{height:'100%',minHeight:0,width:'100%',minWidth:0,overflowY:'auto',color:'var(--dsw-alias-label-primary)'}},
+            h('div',{style:{maxWidth:800,marginInline:'auto',padding:'20px clamp(16px,4vw,40px) 36px'}},
+              h('button',{type:'button',onClick:()=>ctx.layout.selectPanel(null),style:{font:'inherit',fontSize:13,padding:'8px 0',background:'none',border:0,color:'var(--dsw-alias-label-secondary)',cursor:'pointer'}},'← ',t('back')),
+              h(Panel,props)))
+        }
+        ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:id},MainPanel))
+        ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id,order:25,label:()=>t('title')},SidebarIcon))
+        ctx.slots.inject('sidebar.panellist.trailing',()=>ctx.slots.register({name:'sidebar.panellist.trailing',id},SidebarState))
+        // The Plugins page can be present without the legacy Settings section factory.
+        ctx.slots.inject('plugins.bundle.config',()=>ctx.slots.register({name:'plugins.bundle.config',key:id},Panel))
         ctx.slots.inject('settings.section',()=>ctx.slots.register({name:'settings.section',id,order:36,label:()=>t('title')},Panel))
         ctx.slots.inject('settings.section.icon',()=>ctx.slots.register({name:'settings.section.icon',id},Logo))
       }

@@ -2,6 +2,15 @@
     const legacy = Object.keys(defaults)
     Object.assign(defaults,{length:'normal',sources:'auto',citation:'adaptive'})
     const keys = Object.keys(defaults)
+    // The live pause switch is profile state, not part of imported or exported preferences.
+    function replyState(snap) {
+      if (snap.status==='ready' && typeof snap.value?.replyEnabled==='boolean') return snap.value.replyEnabled
+    }
+    async function switchReplies(form,snap) {
+      const current=replyState(snap)
+      if (current===undefined || !snap.writable || !Number.isSafeInteger(snap.revision)) return false
+      return form.mutate([{op:'set',path:['replyEnabled'],value:!current}],snap.revision)
+    }
     const choices = { style: ['simple','business','pro','pretty','custom'], ratingStyle: ['stars','bar','percent'], density: ['low','medium','high'] }
     const limits = { criteria: 500, extra: 1000 }
     Object.assign(choices,{length:['short','normal','long'],sources:['off','auto','strict'],citation:['adaptive','compact','numbered']})
@@ -18,4 +27,4 @@
       }
       return result
     }
-export {config,defaults,legacy}
+export {config,defaults,legacy,replyState,switchReplies}

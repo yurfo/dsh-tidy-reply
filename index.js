@@ -5,6 +5,7 @@ export const inject = ['systemPrompt']
 const flag = (zh, en) => z.boolean().default(true).description({ zh, en }).volatile()
 const choice = (values, zh, en) => z.union(values.map(v=>z.const(v))).default(values[0]).description({zh,en}).volatile()
 export const Config = z.object({
+  replyEnabled: flag('应用回答排版与溯源偏好，不影响本机提示音。','Apply reply formatting and source guidance without changing local sounds.'),
   length: choice(['normal','short','long'],'回答详略','Detail'),
   sources: choice(['auto','off','strict'],'信息溯源','Sources'),
   citation: choice(['adaptive','compact','numbered'],'来源展示','Source display'),
@@ -21,6 +22,7 @@ export const Config = z.object({
 })
 
 export function buildRules(config) {
+  if (!config.replyEnabled.get()) return ''
   const c = Object.fromEntries(Object.entries(config).map(([k,v])=>[k,v.get()]))
   return renderRules(c)
 }
